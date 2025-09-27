@@ -1,0 +1,69 @@
+@using Microsoft.AspNetCore.Components.Forms
+@page "/register"
+@using System.ComponentModel.DataAnnotations
+
+<h3>Event Registration</h3>
+
+<EditForm Model="registrationModel" OnValidSubmit="HandleValidSubmit">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+    <div class="mb-3">
+        <label>Name:</label>
+        <InputText class="form-control" @bind-Value="registrationModel.Name" />
+        <ValidationMessage For="() => registrationModel.Name" />
+    </div>
+    <div class="mb-3">
+        <label>Email:</label>
+        <InputText class="form-control" @bind-Value="registrationModel.Email" />
+        <ValidationMessage For="() => registrationModel.Email" />
+    </div>
+    <button type="submit" class="btn btn-primary" disabled="@(isLoading)">Register</button>
+    @if (isLoading)
+    {
+        <div class="spinner-border text-primary mt-2" role="status">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+    }
+</EditForm>
+
+@if (isRegistered)
+{
+    <div class="alert alert-success mt-3">Registration successful!</div>
+}
+
+@code {
+    private RegistrationModel registrationModel = new();
+    private bool isRegistered = false;
+    private string? errorMessage = null;
+    private bool isLoading = false;
+
+    private async void HandleValidSubmit()
+    {
+        isLoading = true;
+        try
+        {
+            // Simulate registration logic, could be API call
+            await Task.Delay(1000); // Simulate network delay
+            isRegistered = true;
+            errorMessage = null;
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Registration failed: {ex.Message}";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    public class RegistrationModel
+    {
+        [Required]
+        public string? Name { get; set; }
+
+        [Required]
+        [EmailAddress]
+        public string? Email { get; set; }
+    }
+}

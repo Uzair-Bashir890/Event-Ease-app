@@ -1,0 +1,36 @@
+
+@using Microsoft.AspNetCore.Components
+
+
+@if (IsValidEvent())
+{
+    <div class="event-card">
+        <h3>@EventName</h3>
+        <p>Date: @EventDate.ToShortDateString()</p>
+        <p>Location: @EventLocation</p>
+    </div>
+}
+else
+{
+    <div class="event-card invalid">
+        <p>Invalid event data.</p>
+    </div>
+}
+
+@code {
+    [Parameter]
+    public string? EventName { get; set; }
+
+    [Parameter]
+    public DateTime EventDate { get; set; }
+
+    [Parameter]
+    public string? EventLocation { get; set; }
+
+    private bool IsValidEvent()
+    {
+        return !string.IsNullOrWhiteSpace(EventName)
+            && !string.IsNullOrWhiteSpace(EventLocation)
+            && EventDate > DateTime.MinValue;
+    }
+}

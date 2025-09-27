@@ -1,0 +1,40 @@
+@page "/events"
+@using System
+
+<h2>Events</h2>
+
+<input type="text" @bind="searchTerm" placeholder="Search events..." class="form-control mb-3" />
+
+@foreach (var evt in FilteredEvents)
+{
+	<EventCard EventName="@evt.Name" EventDate="@evt.Date" EventLocation="@evt.Location" />
+}
+
+@code {
+	private string searchTerm = string.Empty;
+
+	private List<EventModel> events = new()
+	{
+		new EventModel { Name = "Annual Gala", Date = new DateTime(2025, 11, 15), Location = "New York" },
+		new EventModel { Name = "Tech Conference", Date = new DateTime(2025, 12, 5), Location = "San Francisco" },
+		new EventModel { Name = "Holiday Party", Date = new DateTime(2025, 12, 20), Location = "Chicago" }
+	};
+
+	private IEnumerable<EventModel> FilteredEvents =>
+		string.IsNullOrWhiteSpace(searchTerm)
+			? events
+			: events.Where(e => IsValidSearchTerm(searchTerm) && !string.IsNullOrEmpty(e.Name) && e.Name.Contains(searchTerm, StringComparison.OrdinalIgnoreCase));
+
+	private bool IsValidSearchTerm(string term)
+	{
+		// Only allow alphanumeric and spaces, and length <= 50
+		return !string.IsNullOrWhiteSpace(term) && term.Length <= 50 && term.All(c => char.IsLetterOrDigit(c) || char.IsWhiteSpace(c));
+	}
+
+	public class EventModel
+	{
+		public string? Name { get; set; }
+		public DateTime Date { get; set; }
+		public string? Location { get; set; }
+	}
+}
